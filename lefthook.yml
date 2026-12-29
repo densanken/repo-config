@@ -1,0 +1,12 @@
+pre-commit:
+  commands:
+    rulesets:
+      run: pnpm run rulesets:check
+    lint:
+      glob: "*.ts"
+      run: pnpm oxlint --fix {staged_files} && pnpm oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    format:
+      glob: "*.{json,yml,yaml,md}"
+      run: pnpm oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true

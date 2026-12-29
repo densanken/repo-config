@@ -1,0 +1,69 @@
+name: sync
+
+on:
+  schedule:
+    - cron: "23 */4 * * *" # 4 時間ごと（UTC）
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # App トークンの発行に使う
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: sync
+    runs-on: ubuntu-latest
+    # App の Workload federation のポリシーで、この Environment を必須にすること
+    # Deployment branches は `main` のみに制限すること
+    environment: sync
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm and Node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          node-version-file: .nvmrc
+          install: false
+
+      - name: Set up sfw
+        uses: socketdev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
+        with:
+          mode: firewall-free
+
+      - name: Install dependencies
+        run: sfw pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Create App token
+        id: token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.SYNC_APP_CLIENT_ID }}
+          owner: ${{ github.repository_owner }}
+
+      # ログは公開されるので、Repo 名を出すステップより前に置くこと
+      - name: Mask private repository names
+        run: gh api --paginate installation/repositories --jq '.repositories[] | select(.private) | "::add-mask::\(.name)"'
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+
+      - name: Sync settings
+        run: node scripts/sync-settings.ts
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          GH_ORG: ${{ github.repository_owner }}
+          ADMIN_REPO: repo-config
+
+      - name: Sync supplemental settings
+        run: node scripts/sync-supplemental.ts
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}

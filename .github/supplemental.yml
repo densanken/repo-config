@@ -1,0 +1,13 @@
+# Safe Settings で同期できない Repo 設定
+# repos で defaults を Repo ごとに上書きできる
+defaults:
+  allow_forking: true
+  has_discussions: false
+
+  # issue_creation_policy: issue を誰から受け付けるか
+  # ALL: 外部コントリビューターを含むすべてのユーザー
+  # COLLABORATORS_ONLY: リポジトリで triage、write、maintain、admin のいずれかの権限を持つユーザー
+  issue_creation_policy: COLLABORATORS_ONLY
+repos:
+  blog-contents:
+    issue_creation_policy: ALL
