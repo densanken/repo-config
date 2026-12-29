@@ -1,0 +1,43 @@
+# Safe Settings: 全 Repo に反映する設定を書くこと
+# scripts/config-schema.ts にあるキーを使うこと
+repository:
+  allow_merge_commit: false
+  allow_squash_merge: true
+  allow_rebase_merge: false
+  allow_auto_merge: false
+  allow_update_branch: false
+
+  # merge_commit_title: マージコミットのタイトルの既定値
+  # PR_TITLE: PR のタイトル
+  # MERGE_MESSAGE: PR 番号とブランチ名を含む標準のマージメッセージ
+  merge_commit_title: MERGE_MESSAGE
+
+  # merge_commit_message: マージコミットの本文の既定値
+  # PR_BODY: PR の本文
+  # PR_TITLE: PR のタイトル
+  # BLANK: 空欄
+  merge_commit_message: PR_TITLE
+
+  # squash_merge_commit_title: squash マージコミットのタイトルの既定値
+  # PR_TITLE: PR のタイトル
+  # COMMIT_OR_PR_TITLE: コミットが 1 件ならそのタイトル、複数なら PR のタイトル
+  squash_merge_commit_title: PR_TITLE
+
+  # squash_merge_commit_message: squash マージコミットの本文の既定値
+  # PR_BODY: PR の本文
+  # COMMIT_MESSAGES: ブランチのコミットメッセージ
+  # BLANK: 空欄
+  squash_merge_commit_message: BLANK
+
+  delete_branch_on_merge: true
+
+  has_issues: true
+  has_projects: false
+  has_wiki: false
+
+  # pull_request_creation_policy: PR を誰から受け付けるか
+  # all: 外部コントリビューターを含むすべてのユーザー
+  # collaborators_only: リポジトリで write、maintain、admin のいずれかの権限を持つユーザー
+  pull_request_creation_policy: collaborators_only
+
+# Ruleset はここではなく .github/rulesets/ に書くこと（ここに書くと Org Ruleset になる）

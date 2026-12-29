@@ -1,0 +1,50 @@
+name: ci
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm and Node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          node-version-file: .nvmrc
+          install: false
+
+      - name: Set up sfw
+        uses: socketdev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
+        with:
+          mode: firewall-free
+
+      - name: Install dependencies
+        run: sfw pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Run lint check
+        run: pnpm run lint:check
+
+      - name: Check generated rulesets
+        run: pnpm run rulesets:check
+
+      # Repo 名を間違えた設定は、同期ではエラーにならず無視される
+      - name: Check repository names
+        run: |
+          gh api --paginate "orgs/$GITHUB_REPOSITORY_OWNER/repos?type=public" --jq '.[].name' > "$RUNNER_TEMP/repos"
+          yq '.repos | keys | .[]' .github/supplemental.yml > "$RUNNER_TEMP/names"
+          ls .github/repos | sed 's/\.yml$//' >> "$RUNNER_TEMP/names"
+          ! grep -vxFf "$RUNNER_TEMP/repos" "$RUNNER_TEMP/names"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Run tests
+        run: pnpm run test

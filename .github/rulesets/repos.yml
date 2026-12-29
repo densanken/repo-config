@@ -1,0 +1,241 @@
+accounts:
+  template: main
+  rules:
+    required_status_checks:
+      parameters:
+        required_status_checks:
+          - context: lint
+            integration_id: 15368
+          - context: build
+            integration_id: 15368
+          - context: test
+            integration_id: 15368
+          - context: e2e
+            integration_id: 15368
+          - context: PR Title
+            integration_id: 4483827
+
+blog:
+  - template: main
+    rules:
+      pull_request:
+        parameters:
+          required_approving_review_count: 1
+      required_status_checks:
+        parameters:
+          required_status_checks:
+            - context: PR Title
+              integration_id: 4483827
+            - context: format
+              integration_id: 15368
+            - context: lint
+              integration_id: 15368
+            - context: unit
+              integration_id: 15368
+            - context: build
+              integration_id: 15368
+            - context: e2e
+              integration_id: 15368
+            - context: submodule
+              integration_id: 15368
+            - context: fuzz
+              integration_id: 15368
+  # デプロイ用ブランチを、bypass_actors の App だけが更新できるようにする
+  - template: main
+    name: deploy
+    conditions:
+      ref_name:
+        include:
+          - refs/heads/deploy
+          - refs/heads/deploy-staging
+    rules:
+      - type: deletion
+      - type: non_fast_forward
+      - type: creation
+      - type: update
+      - type: pull_request
+        parameters:
+          required_approving_review_count: 0
+          dismiss_stale_reviews_on_push: false
+          required_reviewers: []
+          require_code_owner_review: false
+          dismissal_restriction:
+            enabled: false
+            allowed_actors: []
+          require_last_push_approval: false
+          required_review_thread_resolution: false
+          require_extra_approval_for_unattributed_changes: true
+          allowed_merge_methods:
+            - merge
+            - squash
+            - rebase
+    bypass_actors:
+      - actor_id: 5854230
+        actor_type: Integration
+        bypass_mode: always
+
+blog-contents:
+  template: main
+  rules:
+    pull_request:
+      parameters:
+        required_approving_review_count: 1
+        dismiss_stale_reviews_on_push: true
+        require_last_push_approval: true
+    required_status_checks:
+      parameters:
+        required_status_checks:
+          - context: PR Title
+            integration_id: 4483827
+          - context: preview-build
+            integration_id: 15368
+          - context: test
+            integration_id: 15368
+          - context: lint
+            integration_id: 15368
+          - context: fmt
+            integration_id: 15368
+          - context: ClamAV
+            integration_id: 15368
+          - context: blog
+            integration_id: 15368
+          - context: content
+            integration_id: 15368
+
+coin:
+  template: main
+  rules:
+    required_status_checks:
+      parameters:
+        required_status_checks:
+          - context: ci
+            integration_id: 15368
+          - context: PR Title
+            integration_id: 4483827
+
+densanken.com:
+  template: main
+  rules:
+    pull_request:
+      parameters:
+        required_approving_review_count: 1
+        required_review_thread_resolution: true
+    required_status_checks:
+      parameters:
+        required_status_checks:
+          - context: lint
+            integration_id: 15368
+          - context: format
+            integration_id: 15368
+          - context: build
+            integration_id: 15368
+          - context: Cloudflare Pages
+            integration_id: 85455
+          - context: PR Title
+            integration_id: 4483827
+          - context: Chromatic Visual Tests
+            integration_id: 15368
+
+flightdeck:
+  template: main
+  rules:
+    required_status_checks:
+      parameters:
+        required_status_checks:
+          - context: lint
+            integration_id: 15368
+          - context: format
+            integration_id: 15368
+          - context: build
+            integration_id: 15368
+          - context: test
+            integration_id: 15368
+          - context: PR Title
+            integration_id: 4483827
+
+knowledge:
+  template: main
+  rules:
+    pull_request:
+      parameters:
+        required_approving_review_count: 1
+        required_review_thread_resolution: true
+    required_status_checks:
+      parameters:
+        required_status_checks:
+          - context: lint
+            integration_id: 15368
+          - context: format
+            integration_id: 15368
+          - context: build
+            integration_id: 15368
+          - context: test
+            integration_id: 15368
+          - context: PR Title
+            integration_id: 4483827
+
+mc:
+  template: main
+  rules:
+    required_status_checks:
+      parameters:
+        required_status_checks:
+          - context: integration-test
+            integration_id: 15368
+          - context: static-tests
+            integration_id: 15368
+
+renovate-config:
+  template: main
+  rules:
+    pull_request:
+      parameters:
+        required_approving_review_count: 1
+        required_review_thread_resolution: true
+    required_status_checks:
+      parameters:
+        required_status_checks:
+          - context: Check format
+            integration_id: 15368
+          - context: Validate Renovate config
+            integration_id: 15368
+          - context: PR Title
+            integration_id: 4483827
+
+repo-config:
+  template: main
+  rules:
+    required_status_checks:
+      parameters:
+        required_status_checks:
+          - context: ci
+            integration_id: 15368
+          - context: PR Title
+            integration_id: 4483827
+
+PR-sandbox:
+  template: main
+  conditions:
+    ref_name:
+      exclude: []
+      include:
+        - ~DEFAULT_BRANCH
+  rules:
+    - type: deletion
+    - type: non_fast_forward
+    - type: pull_request
+      parameters:
+        required_approving_review_count: 0
+        dismiss_stale_reviews_on_push: false
+        required_reviewers: []
+        require_code_owner_review: false
+        dismissal_restriction:
+          enabled: false
+          allowed_actors: []
+        require_last_push_approval: false
+        required_review_thread_resolution: false
+        require_extra_approval_for_unattributed_changes: true
+        allowed_merge_methods:
+          - merge
+          - squash
+          - rebase
